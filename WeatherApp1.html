@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+    <link rel="stylsheet" href="we.css">
+        
+</head>
+<body>
+
+<div class="container">
+    <h1>Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <br>
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+    const apiKey = '1eda758a00d237a4a690b1a1b3e26ace'; // Your working API key
+
+    async function getWeather() {
+        const city = document.getElementById('cityInput').value.trim();
+        const resultDiv = document.getElementById('result');
+
+        if (!city) {
+            resultDiv.innerHTML = '<p class="error">Please enter a city name.</p>';
+            return;
+        }
+
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (data.cod === 200) {
+                const temp = data.main.temp.toFixed(1);
+                const desc = data.weather[0].description;
+                const icon = data.weather[0].icon;
+
+                resultDiv.innerHTML = `
+                    <h2>${data.name}, ${data.sys.country}</h2>
+                    <img class="weather-icon" src="http://openweathermap.org/img/wn/${icon}@2x.png" alt="weather icon">
+                    <p><strong>Temperature:</strong> ${temp} °C</p>
+                    <p><strong>Condition:</strong> ${desc.charAt(0).toUpperCase() + desc.slice(1)}</p>
+                    <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+                    <p><strong>Wind:</strong> ${data.wind.speed} m/s</p>
+                `;
+            } else {
+                resultDiv.innerHTML = '<p class="error">City not found. Please try again.</p>';
+            }
+        } catch (error) {
+            resultDiv.innerHTML = '<p class="error">Error fetching data. Please try later.</p>';
+            console.error('Error:', error);
+        }
+    }
+</script>
+
+</body>
+</html>
